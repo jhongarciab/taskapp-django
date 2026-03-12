@@ -1,4 +1,4 @@
-# TaskApp — Backend Portfolio Project (Django + DRF)
+# TaskApp — Django + DRF
 
 Proyecto de gestión de tareas con autenticación, API REST, pruebas, Docker y CI.
 
@@ -58,8 +58,8 @@ docker compose ps
 ```
 
 Servicios esperados:
-- `taskapp-web` → `0.0.0.0:8000->8000`
-- `taskapp-db` → `0.0.0.0:5433->5432`
+- `taskapp-web` 
+- `taskapp-db`
 
 > Nota: **no correr `docker compose exec web python manage.py migrate`** después de `up`, porque el contenedor web ya ejecuta migraciones al iniciar.
 
@@ -85,22 +85,13 @@ python3 manage.py check
 python3 manage.py test
 ```
 
-## 6) Endpoints principales
-
-- `GET /api/health/`
-- `GET /api/tasks/` (auth)
-- `POST /api/tasks/` (auth)
-- `GET /api/tasks/<id>/` (solo dueño)
-- `PUT/PATCH /api/tasks/<id>/` (solo dueño)
-- `DELETE /api/tasks/<id>/` (solo dueño)
-
-## 7) Seguridad
+## 6) Seguridad
 
 - Variables por entorno (`.env`)
 - Aislamiento de datos por usuario autenticado en API
 - Hash de contraseñas en `auth_user.password`
 
-## 8) CI
+## 7) CI
 
 Workflow: `.github/workflows/ci.yml`
 
