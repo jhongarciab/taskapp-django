@@ -31,7 +31,14 @@ taskapp/
 - Docker + Docker Compose
 - GitHub Actions (CI)
 
-## 3) Ejecutar local (rápido con SQLite)
+## 3) Requirements
+
+En `taskapp/taskapp/`:
+- `requirements.txt` → dependencias runtime/base
+- `requirements-local.txt` → local (hereda de `requirements.txt`)
+- `requirements-dev.txt` → desarrollo (hereda de `requirements.txt` + lint/tools)
+
+## 4) Ejecutar local (rápido con SQLite)
 
 ```bash
 cd taskapp/taskapp
