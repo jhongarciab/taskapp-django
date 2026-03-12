@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="text-center mb-4">Tareas Completadas</h1>
+
+            {% if task %}
+            <ul class="list-group shadow-sm">
+                {% for tarea in task %}
+                <a class="list-group-item list-group-item-action" href="{% url 'task_detail' tarea.id %}">
+                    {% if tarea.important %}
+                    <h5 class="fw-bold text-warning-emphasis">{{ tarea.title }}</h5>
+                    {% else %}
+                    <h5>{{ tarea.title }}</h5>
+                    {% endif %}
+                    <p class="mb-1 text-muted">{{ tarea.description|default:'Sin descripción' }}</p>
+                    <small class="text-secondary">Completada: {{ tarea.datecompleted|date:'M j Y H:i' }}</small>
+                </a>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="alert alert-secondary text-center shadow-sm">
+                Aún no hay tareas completadas.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
