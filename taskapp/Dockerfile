@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements-local.txt /app/requirements-local.txt
+COPY requirements.txt requirements-local.txt /app/
 RUN pip install --no-cache-dir -r requirements-local.txt
 
 COPY . /app

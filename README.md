@@ -5,90 +5,107 @@ Proyecto de gestión de tareas con autenticación, API REST, pruebas, Docker y C
 ## 1) Estructura del proyecto
 
 ```text
-taskapp/
+taskapp-django/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
-├── taskapp/                    # Código fuente Django
-│   ├── core/                   # Configuración Django (settings, urls, wsgi, asgi)
-│   ├── task/                   # App principal (modelos, vistas, API, templates, tests)
+├── taskapp/
+│   ├── core/
+│   ├── task/
 │   ├── Dockerfile
 │   ├── docker-compose.yml
 │   ├── .env.example
+│   ├── requirements.txt
 │   ├── requirements-local.txt
 │   ├── requirements-dev.txt
 │   └── manage.py
 └── README.md
 ```
 
-## 2) Tecnologías
+## 2) Stack
 
-- Python + Django 4.2
+- Python 3.11+
+- Django 4.2
 - Django REST Framework
-- PostgreSQL (Docker) / SQLite (local rápido)
-- Bootstrap (render server-side)
-- Flake8 + tests
+- PostgreSQL (Docker) / SQLite (local)
 - Docker + Docker Compose
 - GitHub Actions (CI)
 
-## 3) Ejecutar local (rápido con SQLite)
+## 3) Ejecutar en local (SQLite)
 
 ```bash
-cd taskapp/taskapp
+cd taskapp
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-local.txt
+python3 -m pip install -r requirements-local.txt
 cp -n .env.example .env
-python manage.py migrate
-python manage.py runserver
+python3 manage.py migrate
+python3 manage.py runserver
 ```
 
 Abrir:
 - App: http://127.0.0.1:8000/
-- Health API: http://127.0.0.1:8000/api/health/
+- Health: http://127.0.0.1:8000/api/health/
 
 ## 4) Ejecutar con Docker + PostgreSQL
 
 ```bash
-cd taskapp/taskapp
+cd taskapp
 cp -n .env.example .env
+docker compose down -v
 docker compose up --build -d
+docker compose ps
 ```
 
-Servicios:
-- `taskapp-web` 
-- `taskapp-db`
+Servicios esperados:
+- `taskapp-web` → `0.0.0.0:8000->8000`
+- `taskapp-db` → `0.0.0.0:5433->5432`
 
-Migraciones en contenedor:
+> Nota: **no correr `docker compose exec web python manage.py migrate`** después de `up`, porque el contenedor web ya ejecuta migraciones al iniciar.
 
+Logs útiles:
 ```bash
-docker compose exec web python manage.py migrate
+docker compose logs -f web
+docker compose logs -f db
+```
+
+Apagar:
+```bash
+docker compose down
 ```
 
 ## 5) Calidad y pruebas
 
 ```bash
-cd taskapp/taskapp
+cd taskapp
 source .venv/bin/activate
-pip install -r requirements-dev.txt
-flake8 .
-python manage.py check
-python manage.py test
+python3 -m pip install -r requirements-dev.txt
+.venv/bin/flake8 .
+python3 manage.py check
+python3 manage.py test
 ```
 
-## 6) Seguridad implementada
+## 6) Endpoints principales
+
+- `GET /api/health/`
+- `GET /api/tasks/` (auth)
+- `POST /api/tasks/` (auth)
+- `GET /api/tasks/<id>/` (solo dueño)
+- `PUT/PATCH /api/tasks/<id>/` (solo dueño)
+- `DELETE /api/tasks/<id>/` (solo dueño)
+
+## 7) Seguridad
 
 - Variables por entorno (`.env`)
-- Endpoints de tareas con aislamiento por usuario autenticado
-- Validaciones de despliegue con `check --deploy` (modo producción)
-- Passwords gestionados por hash de Django (`auth_user.password`)
+- Aislamiento de datos por usuario autenticado en API
+- Hash de contraseñas en `auth_user.password`
 
-## 7) CI
+## 8) CI
 
 Workflow: `.github/workflows/ci.yml`
 
-Ejecuta automáticamente en push/PR:
+En cada push/PR ejecuta:
 1. instalación de dependencias
 2. lint
-3. check Django
+3. `manage.py check`
 4. tests
