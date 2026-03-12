@@ -31,14 +31,7 @@ taskapp/
 - Docker + Docker Compose
 - GitHub Actions (CI)
 
-## 3) Requirements
-
-En `taskapp/taskapp/`:
-- `requirements.txt` → dependencias runtime/base
-- `requirements-local.txt` → local (hereda de `requirements.txt`)
-- `requirements-dev.txt` → desarrollo (hereda de `requirements.txt` + lint/tools)
-
-## 4) Ejecutar local (rápido con SQLite)
+## 3) Ejecutar local (rápido con SQLite)
 
 ```bash
 cd taskapp/taskapp
@@ -63,8 +56,8 @@ docker compose up --build -d
 ```
 
 Servicios:
-- `taskapp-web` → Django en puerto 8000
-- `taskapp-db` → PostgreSQL en puerto 5433 (host)
+- `taskapp-web` 
+- `taskapp-db`
 
 Migraciones en contenedor:
 
@@ -72,28 +65,7 @@ Migraciones en contenedor:
 docker compose exec web python manage.py migrate
 ```
 
-## 5) Conexión a DB (DBeaver)
-
-- Host: `127.0.0.1`
-- Port: `5433`
-- Database: `taskapp`
-- User: `postgres`
-- Password: `postgres`
-
-Tablas clave:
-- `auth_user` (usuarios)
-- `task_task` (tareas)
-
-## 6) API principal
-
-- `GET /api/health/`
-- `GET /api/tasks/` (auth)
-- `POST /api/tasks/` (auth)
-- `GET /api/tasks/<id>/` (solo dueño)
-- `PUT/PATCH /api/tasks/<id>/` (solo dueño)
-- `DELETE /api/tasks/<id>/` (solo dueño)
-
-## 7) Calidad y pruebas
+## 5) Calidad y pruebas
 
 ```bash
 cd taskapp/taskapp
@@ -104,14 +76,14 @@ python manage.py check
 python manage.py test
 ```
 
-## 8) Seguridad implementada
+## 6) Seguridad implementada
 
 - Variables por entorno (`.env`)
 - Endpoints de tareas con aislamiento por usuario autenticado
 - Validaciones de despliegue con `check --deploy` (modo producción)
 - Passwords gestionados por hash de Django (`auth_user.password`)
 
-## 9) CI (GitHub Actions)
+## 7) CI
 
 Workflow: `.github/workflows/ci.yml`
 
@@ -120,8 +92,3 @@ Ejecuta automáticamente en push/PR:
 2. lint
 3. check Django
 4. tests
-
-## 10) Notas
-
-- Si Docker falla por puerto ocupado en DB, revisar que el `5433` esté libre.
-- Si no aparecen tablas en DBeaver: correr migraciones y refrescar esquema `public`.
